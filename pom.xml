@@ -36,6 +36,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- In-memory database, used only by tests -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Includes JUnit 5, AssertJ and Mockito -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

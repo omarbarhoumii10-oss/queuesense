@@ -2,15 +2,13 @@ package com.queuesense;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 /**
- * Smoke test: the Spring context starts.
- * The database auto-configuration is disabled here because no PostgreSQL
- * instance exists yet. Database-backed tests come with the persistence layer.
+ * Smoke test: the full Spring context starts, using the H2 "test" profile.
  */
-@SpringBootTest(properties = "spring.autoconfigure.exclude="
-        + "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,"
-        + "org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration")
+@SpringBootTest
+@ActiveProfiles("test")
 class QueueSenseApplicationTests {
 
     @Test
