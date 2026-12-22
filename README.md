@@ -272,7 +272,7 @@ Each step is developed on its own branch and merged through a pull request.
 - [x] Docker and Docker Compose (API + PostgreSQL)
 - [x] Database migrations (Flyway)
 - [ ] Real-time updates (WebSocket or SSE)
-- [ ] Frontend: React + Leaflet map
+- [x] Frontend: React + Leaflet map, report flow, business dashboard
 - [x] Busy-hours statistics per place (weekly patterns endpoint)
 - [x] Queue prediction: historical baseline with confidence
 - [ ] Queue prediction: ML model (Python service)
