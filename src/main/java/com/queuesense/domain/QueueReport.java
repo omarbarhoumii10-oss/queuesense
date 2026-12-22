@@ -41,6 +41,10 @@ public class QueueReport {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16, updatable = false)
+    private ReportSource source;
+
     /** Required by JPA. Not meant to be used in application code. */
     protected QueueReport() {
     }
@@ -50,11 +54,16 @@ public class QueueReport {
         this(place, occupancyLevel, null);
     }
 
-    /** A report with an explicit time, e.g. when importing historical data. */
+    /** A user report with an explicit time, e.g. when importing historical data. */
     public QueueReport(Place place, OccupancyLevel occupancyLevel, Instant createdAt) {
+        this(place, occupancyLevel, createdAt, ReportSource.USER);
+    }
+
+    public QueueReport(Place place, OccupancyLevel occupancyLevel, Instant createdAt, ReportSource source) {
         this.place = place;
         this.occupancyLevel = occupancyLevel;
         this.createdAt = createdAt;
+        this.source = source;
     }
 
     @PrePersist
@@ -80,5 +89,9 @@ public class QueueReport {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public ReportSource getSource() {
+        return source;
     }
 }
