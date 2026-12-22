@@ -228,7 +228,8 @@ Each step is developed on its own branch and merged through a pull request.
 - [x] Database migrations (Flyway)
 - [ ] Real-time updates (WebSocket or SSE)
 - [ ] Frontend: React + Leaflet map
-- [ ] Busy-hours statistics per place
-- [ ] Queue prediction model
+- [x] Busy-hours statistics per place (weekly patterns endpoint)
+- [x] Queue prediction: historical baseline with confidence
+- [ ] Queue prediction: ML model (Python service)
 - [x] CI with GitHub Actions
 - [ ] Deployment
