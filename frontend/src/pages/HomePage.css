@@ -41,43 +41,6 @@
   margin-top: 28px;
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 22px;
-  border-radius: var(--radius-pill);
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease),
-    transform var(--fast) var(--ease);
-}
-
-.btn:active {
-  transform: translateY(1px);
-}
-
-.btn--primary {
-  background: var(--primary);
-  color: #fff;
-}
-
-.btn--primary:hover {
-  background: var(--primary-hover);
-}
-
-.btn--outline {
-  border: 1.5px solid #111827;
-  color: var(--text);
-}
-
-.btn--outline:hover {
-  background: #fff;
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
 .hero__features {
   display: flex;
   flex-wrap: wrap;
