@@ -59,7 +59,7 @@ Running the app needs a PostgreSQL database (Docker setup coming in a later step
 Each step is developed on its own branch and merged through a pull request.
 
 - [x] Project setup: Maven, Spring Boot skeleton, README
-- [ ] Domain model: `Place` and `QueueReport` JPA entities
+- [x] Domain model: `Place` and `QueueReport` JPA entities
 - [ ] REST API: CRUD for places, submit and read queue reports
 - [ ] Validation and error handling
 - [ ] Unit and integration tests
