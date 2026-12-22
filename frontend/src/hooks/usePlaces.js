@@ -8,9 +8,17 @@ import { currentStatus } from '../lib/occupancy.js';
  * One forecast request per place: fine for a few dozen places. A summary endpoint
  * will be needed before showing hundreds of pins.
  */
-export function usePlaces({ type, search }) {
+export function usePlaces({ type, search }, { refreshMs = 60000 } = {}) {
   const [state, setState] = useState({ places: [], loading: true, error: null });
   const [reloadKey, setReloadKey] = useState(0);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Refresh quietly every minute: reports from other people appear and "X min ago" stays true
+  useEffect(() => {
+    if (!refreshMs) return undefined;
+    const id = setInterval(() => setRefreshKey((k) => k + 1), refreshMs);
+    return () => clearInterval(id);
+  }, [refreshMs]);
 
   useEffect(() => {
     let cancelled = false;
@@ -26,17 +34,22 @@ export function usePlaces({ type, search }) {
         });
         if (!cancelled) setState({ places: enriched, loading: false, error: null });
       } catch (error) {
-        if (!cancelled) setState({ places: [], loading: false, error });
+        // Keep the last known places: a failed refresh should not empty the map
+        if (!cancelled) setState((s) => ({ places: s.places, loading: false, error }));
       }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [type, search, reloadKey]);
+  }, [type, search, reloadKey, refreshKey]);
 
   const reload = useCallback(() => setReloadKey((k) => k + 1), []);
-  return { ...state, reload };
+  /** Local update, e.g. right after the user reported: no need to wait for the next refresh. */
+  const updatePlaces = useCallback((updater) => {
+    setState((s) => ({ ...s, places: updater(s.places) }));
+  }, []);
+  return { ...state, reload, updatePlaces };
 }
 
 /** Value that only changes after `delay` ms without updates (for the search box). */
