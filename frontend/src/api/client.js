@@ -38,6 +38,7 @@ export function getPlaces({ type, search } = {}) {
 export const getPlace = (id) => request(`/api/places/${id}`);
 export const getForecast = (id) => request(`/api/places/${id}/forecast`);
 export const getReports = (id) => request(`/api/places/${id}/reports`);
+export const getPatterns = (id) => request(`/api/places/${id}/patterns`);
 
 export function postReport(id, occupancyLevel) {
   return request(`/api/places/${id}/reports`, {
