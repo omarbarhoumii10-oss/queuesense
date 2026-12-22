@@ -124,10 +124,14 @@ export function calmestSlot(pattern) {
 /**
  * One point per hour of the week for the trend chart (Mon 0h .. Sun 23h).
  * percent is null for hours without data so the line shows a gap, not a made-up value.
+ * With openHoursOnly, hours that have no data on any day (the night, when the place is
+ * closed) are left out, so the week reads as one line.
  */
-export function weekSeries(pattern) {
-  return orderedDays(pattern).flatMap((d) =>
-    d.hours.map((h) => ({
+export function weekSeries(pattern, { openHoursOnly = false } = {}) {
+  const days = orderedDays(pattern);
+  const open = new Set(days.flatMap((d) => d.hours.filter(hasData).map((h) => h.hour)));
+  return days.flatMap((d) =>
+    d.hours.filter((h) => !openHoursOnly || open.has(h.hour)).map((h) => ({
       key: `${d.day}-${h.hour}`,
       day: d.day,
       hour: h.hour,
@@ -138,4 +142,13 @@ export function weekSeries(pattern) {
       reportCount: h.reportCount,
     })),
   );
+}
+
+/** Busiest single slot of the week (earliest one on a tie), to highlight on the trend chart. */
+export function busiestSlot(pattern) {
+  let best = null;
+  for (const s of slotsWithData(pattern)) {
+    if (!best || s.score > best.score) best = s;
+  }
+  return best && { ...best, percent: toPercent(best.score), label: `${DAY_SHORT[best.day]} ${formatHour(best.hour)}` };
 }

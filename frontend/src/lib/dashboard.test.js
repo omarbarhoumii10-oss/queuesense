@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   averageOccupancy,
   busiestDay,
+  busiestSlot,
   calmestSlot,
   formatHour,
   formatWindow,
@@ -63,6 +64,7 @@ describe('with no data', () => {
     expect(peakHours(EMPTY_PATTERN)).toBeNull();
     expect(busiestDay(EMPTY_PATTERN)).toBeNull();
     expect(calmestSlot(EMPTY_PATTERN)).toBeNull();
+    expect(busiestSlot(EMPTY_PATTERN)).toBeNull();
     expect(peakOfDay(EMPTY_PATTERN, 'FRIDAY')).toBeNull();
   });
 
@@ -104,12 +106,26 @@ describe('KPIs', () => {
   });
 });
 
+describe('busiestSlot', () => {
+  it('finds the single busiest hour of the week', () => {
+    expect(busiestSlot(SAMPLE)).toMatchObject({ day: 'FRIDAY', hour: 17, percent: 100, label: 'Fri 5 PM' });
+  });
+});
+
 describe('weekSeries', () => {
   it('has one point per hour of the week, with gaps where there is no data', () => {
     const series = weekSeries(SAMPLE);
     expect(series).toHaveLength(7 * 24);
     expect(series[0]).toMatchObject({ day: 'MONDAY', hour: 0, percent: null });
     expect(series[17]).toMatchObject({ day: 'MONDAY', hour: 17, percent: 50, label: 'Mon 5 PM' });
+  });
+
+  it('can leave out the hours that have no data on any day', () => {
+    const series = weekSeries(SAMPLE, { openHoursOnly: true });
+    // Hours 9, 10, 17, 18 on each of the 7 days
+    expect(series).toHaveLength(7 * 4);
+    // Wednesday has no data at all: its points are gaps, not zeros
+    expect(series.filter((p) => p.day === 'WEDNESDAY').every((p) => p.percent === null)).toBe(true);
   });
 
   it('keeps Monday-to-Sunday order whatever the order of the response', () => {
