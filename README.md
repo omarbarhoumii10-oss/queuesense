@@ -1,5 +1,7 @@
 # QueueSense
 
+[![CI](https://github.com/omarbarhoumii10-oss/queuesense/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/omarbarhoumii10-oss/queuesense/actions/workflows/ci.yml)
+
 Know how busy a place is before you go.
 
 QueueSense shows, in real time, how crowded everyday places are (pharmacies, post offices, banks, university restaurants) and predicts how the queue will evolve over the next hours.
@@ -151,5 +153,5 @@ Each step is developed on its own branch and merged through a pull request.
 - [ ] Frontend: React + Leaflet map
 - [ ] Busy-hours statistics per place
 - [ ] Queue prediction model
-- [ ] CI with GitHub Actions
+- [x] CI with GitHub Actions
 - [ ] Deployment
