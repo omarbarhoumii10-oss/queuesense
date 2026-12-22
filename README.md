@@ -99,10 +99,12 @@ Schema changes go in a new file in `src/main/resources/db/migration` (`V2__...sq
 | Method | Endpoint | Description | Success |
 |--------|----------|-------------|---------|
 | GET  | `/api/places` | List places. Optional filters: `?type=PHARMACY`, `?search=poste` | 200 |
-| GET  | `/api/places/{id}` | One place with its current occupancy (latest report, or `null`) | 200 |
+| GET  | `/api/places/{id}` | One place with its current occupancy (latest real report, or `null`) | 200 |
 | POST | `/api/places` | Create a place | 201 + `Location` header |
 | GET  | `/api/places/{id}/reports` | The 10 most recent reports, newest first | 200 |
 | POST | `/api/places/{id}/reports` | Report how crowded a place is | 201 |
+| GET  | `/api/places/{id}/forecast` | Predicted occupancy for the next 8 hours, best time to go, confidence | 200 |
+| GET  | `/api/places/{id}/patterns` | Typical week (7 days x 24 hours) for a busy-hours dashboard | 200 |
 
 Place types: `PHARMACY`, `POST_OFFICE`, `BANK`, `UNIVERSITY_RESTAURANT`, `ADMINISTRATION`, `OTHER`.
 Occupancy levels: `EMPTY`, `LOW`, `MODERATE`, `BUSY`, `PACKED`.
@@ -138,6 +140,81 @@ Errors always use the same JSON shape. Unknown id gives 404, invalid input gives
 }
 ```
 
+## Prediction
+
+QueueSense predicts how crowded a place will be with a simple, explainable baseline. There is no machine learning yet: a Python ML service may replace it later, behind the same endpoint.
+
+### How it works
+
+1. **Group past reports into a typical week.** Each report from the last 8 weeks goes into one of 168 slots: (weekday, hour) in the places' time zone (`Africa/Tunis`). Levels become numbers: `EMPTY`=0, `LOW`=1, `MODERATE`=2, `BUSY`=3, `PACKED`=4.
+2. **Average each slot, recent reports counting more.** A report's weight halves every 14 days (1.0 today, 0.5 two weeks ago, 0.25 four weeks ago). If a place got calmer recently, the forecast follows.
+3. **Forecast = typical value of the matching slot.** "Next Tuesday 10h" is the weighted average of past Tuesdays at 10h, rounded to the nearest level.
+4. **Best time to go** = the calmest predicted hour in the next 8 hours (the earliest one on a tie). Hours without a prediction are never picked.
+
+### Confidence
+
+| Confidence | Reports in the slot | Different days |
+|------------|---------------------|----------------|
+| `NONE`     | fewer than 3        | or fewer than 2 |
+| `LOW`      | 3+                  | 2+ |
+| `MEDIUM`   | 8+                  | 3+ |
+| `HIGH`     | 20+                 | 5+ |
+
+Ten reports from the same afternoon describe one afternoon, not a habit: that is why different days count. With `NONE`, the API returns `predictedLevel: null` instead of a made-up value. `historyConfidence` rates the history of the place as a whole (number of days with reports).
+
+### Observed vs predicted
+
+The forecast response keeps both apart:
+
+- `observed`: the latest **real** report (user-submitted), with `minutesAgo`. Never a prediction.
+- `forecast` and `bestTime`: **estimates** from history, labelled with `method` and a `disclaimer`.
+
+```json
+{
+  "placeId": 5,
+  "timezone": "Africa/Tunis",
+  "method": "weekly-profile-v1",
+  "disclaimer": "Predicted values are estimates based on past reports, not live measurements.",
+  "observed": null,
+  "forecast": [
+    { "start": "2026-12-22T17:00:00+01:00", "predictedLevel": null, "score": null, "confidence": "NONE", "reportCount": 0 },
+    { "start": "2026-12-22T18:00:00+01:00", "predictedLevel": "MODERATE", "score": 2.0, "confidence": "MEDIUM", "reportCount": 8 },
+    { "start": "2026-12-22T19:00:00+01:00", "predictedLevel": "BUSY", "score": 2.8, "confidence": "MEDIUM", "reportCount": 18 }
+  ],
+  "bestTime": { "start": "2026-12-22T18:00:00+01:00", "predictedLevel": "MODERATE", "score": 2.0, "confidence": "MEDIUM" },
+  "historyConfidence": "HIGH",
+  "historyReportCount": 520,
+  "message": null
+}
+```
+
+Settings live in `application.properties` under `queuesense.prediction.*` (time zone, history weeks, half-life, horizon, minimum reports).
+
+### Simulated data for development
+
+A new database has no history, so nothing can be predicted (cold start). For development, the `simulator` profile generates 6 weeks of plausible reports: pharmacies busy in the morning and after work, the university restaurant packed at noon, banks and post offices busier at the start of the month, most places closed at night and on Sunday.
+
+```bash
+# In .env
+SPRING_PROFILES_ACTIVE=simulator
+
+docker compose up --build
+```
+
+Or without Docker: `mvn spring-boot:run -Dspring-boot.run.profiles=simulator`.
+
+- If the database has no places, 7 demo places around Tunis are created first.
+- Places that already have simulated data are skipped, so restarting does not duplicate it.
+- Every generated row has `source = SIMULATED`. Simulated reports feed the prediction but are **never** shown as `observed` or `currentOccupancy`. To remove them: `DELETE FROM queue_reports WHERE source = 'SIMULATED';`
+- The runner is disabled when the `prod` profile is active. Leave `SPRING_PROFILES_ACTIVE` empty in production.
+
+### Known limits
+
+- One time zone for all places.
+- No holidays or special events (Ramadan opening hours, exam periods...).
+- A slot with no reports could mean "closed" or "nobody reported": the API says "not enough data" in both cases.
+- The forecast does not yet adjust to a live report (if it is packed right now, the next hour is probably busy too).
+
 ## Roadmap
 
 Each step is developed on its own branch and merged through a pull request.
@@ -151,7 +228,8 @@ Each step is developed on its own branch and merged through a pull request.
 - [x] Database migrations (Flyway)
 - [ ] Real-time updates (WebSocket or SSE)
 - [ ] Frontend: React + Leaflet map
-- [ ] Busy-hours statistics per place
-- [ ] Queue prediction model
+- [x] Busy-hours statistics per place (weekly patterns endpoint)
+- [x] Queue prediction: historical baseline with confidence
+- [ ] Queue prediction: ML model (Python service)
 - [x] CI with GitHub Actions
 - [ ] Deployment

@@ -4,6 +4,7 @@ import com.queuesense.domain.OccupancyLevel;
 import com.queuesense.domain.Place;
 import com.queuesense.domain.PlaceType;
 import com.queuesense.domain.QueueReport;
+import com.queuesense.domain.ReportSource;
 import com.queuesense.repository.PlaceRepository;
 import com.queuesense.repository.QueueReportRepository;
 import com.queuesense.web.dto.CreatePlaceRequest;
@@ -99,7 +100,8 @@ class PlaceServiceTest {
         Place place = placeWithId(1L, "Pharmacie Centrale", PlaceType.PHARMACY);
         QueueReport latest = new QueueReport(place, OccupancyLevel.BUSY, Instant.parse("2026-12-22T09:00:00Z"));
         when(placeRepository.findById(1L)).thenReturn(Optional.of(place));
-        when(reportRepository.findFirstByPlaceIdOrderByCreatedAtDesc(1L)).thenReturn(Optional.of(latest));
+        when(reportRepository.findFirstByPlaceIdAndSourceOrderByCreatedAtDesc(1L, ReportSource.USER))
+                .thenReturn(Optional.of(latest));
 
         PlaceDetailResponse detail = placeService.getPlace(1L);
 
@@ -112,7 +114,8 @@ class PlaceServiceTest {
     @Test
     void getPlaceWithoutReportHasNoCurrentOccupancy() {
         when(placeRepository.findById(1L)).thenReturn(Optional.of(placeWithId(1L, "La Poste", PlaceType.POST_OFFICE)));
-        when(reportRepository.findFirstByPlaceIdOrderByCreatedAtDesc(1L)).thenReturn(Optional.empty());
+        when(reportRepository.findFirstByPlaceIdAndSourceOrderByCreatedAtDesc(1L, ReportSource.USER))
+                .thenReturn(Optional.empty());
 
         assertThat(placeService.getPlace(1L).currentOccupancy()).isNull();
     }
