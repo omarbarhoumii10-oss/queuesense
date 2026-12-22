@@ -54,6 +54,50 @@ mvn test
 
 Running the app needs a PostgreSQL database (Docker setup coming in a later step). Connection settings are read from `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`.
 
+## REST API
+
+| Method | Endpoint | Description | Success |
+|--------|----------|-------------|---------|
+| GET  | `/api/places` | List places. Optional filters: `?type=PHARMACY`, `?search=poste` | 200 |
+| GET  | `/api/places/{id}` | One place with its current occupancy (latest report, or `null`) | 200 |
+| POST | `/api/places` | Create a place | 201 + `Location` header |
+| GET  | `/api/places/{id}/reports` | The 10 most recent reports, newest first | 200 |
+| POST | `/api/places/{id}/reports` | Report how crowded a place is | 201 |
+
+Place types: `PHARMACY`, `POST_OFFICE`, `BANK`, `UNIVERSITY_RESTAURANT`, `ADMINISTRATION`, `OTHER`.
+Occupancy levels: `EMPTY`, `LOW`, `MODERATE`, `BUSY`, `PACKED`.
+
+Create a place:
+
+```bash
+curl -X POST http://localhost:8080/api/places \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Pharmacie Centrale", "type": "PHARMACY", "latitude": 36.8065, "longitude": 10.1815, "address": "12 Rue de Rome"}'
+```
+
+Report the queue:
+
+```bash
+curl -X POST http://localhost:8080/api/places/1/reports \
+  -H "Content-Type: application/json" \
+  -d '{"occupancyLevel": "BUSY"}'
+```
+
+Errors always use the same JSON shape. Unknown id gives 404, invalid input gives 400:
+
+```json
+{
+  "timestamp": "2026-12-22T10:15:30Z",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Validation failed",
+  "path": "/api/places",
+  "fieldErrors": [
+    { "field": "latitude", "message": "must be less than or equal to 90.0" }
+  ]
+}
+```
+
 ## Roadmap
 
 Each step is developed on its own branch and merged through a pull request.
