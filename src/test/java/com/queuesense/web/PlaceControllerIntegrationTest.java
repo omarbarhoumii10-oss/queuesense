@@ -201,6 +201,13 @@ class PlaceControllerIntegrationTest {
     }
 
     @Test
+    void healthEndpointIsUp() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+    }
+
+    @Test
     void wrongHttpMethodIs405() throws Exception {
         mockMvc.perform(delete("/api/places/1"))
                 .andExpect(status().isMethodNotAllowed())
