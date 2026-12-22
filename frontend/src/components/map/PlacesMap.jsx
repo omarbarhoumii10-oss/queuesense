@@ -40,6 +40,8 @@ function FollowSelection({ place }) {
   const id = place?.id;
   useEffect(() => {
     if (!place) return;
+    // The detail panel may have just opened and narrowed the map: measure it again first
+    map.invalidateSize();
     const zoom = Math.max(map.getZoom(), 14);
     let target = L.latLng(place.latitude, place.longitude);
     const size = map.getSize();
@@ -52,6 +54,17 @@ function FollowSelection({ place }) {
     // Only when the selection changes, not on every data refresh
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, id]);
+  return null;
+}
+
+/** Leaflet does not notice when its container changes size (panel opening, window resize). */
+function AutoResize() {
+  const map = useMap();
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
   return null;
 }
 
@@ -69,6 +82,7 @@ export default function PlacesMap({ places, selectedId, onSelect, mapRef }) {
       <TileLayer url={TILES} attribution={ATTRIBUTION} maxZoom={19} />
       <ZoomControl position="bottomright" />
       <MapRef mapRef={mapRef} />
+      <AutoResize />
       <FitOnFirstLoad places={places} selectedId={selectedId} />
       <FollowSelection place={selected} />
 
