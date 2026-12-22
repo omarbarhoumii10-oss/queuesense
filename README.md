@@ -145,8 +145,8 @@ Each step is developed on its own branch and merged through a pull request.
 - [x] REST API: list, read and create places; submit and read queue reports
 - [x] Validation and error handling
 - [ ] Unit and integration tests
-- [ ] Docker and Docker Compose (API + PostgreSQL)
-- [ ] Database migrations (Flyway)
+- [x] Docker and Docker Compose (API + PostgreSQL)
+- [x] Database migrations (Flyway)
 - [ ] Real-time updates (WebSocket or SSE)
 - [ ] Frontend: React + Leaflet map
 - [ ] Busy-hours statistics per place
