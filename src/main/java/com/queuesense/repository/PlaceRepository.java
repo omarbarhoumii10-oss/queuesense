@@ -12,4 +12,7 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
 
     /** Case-insensitive search on the name, for a search bar. */
     List<Place> findByNameContainingIgnoreCase(String name);
+
+    /** Both filters at once, e.g. pharmacies whose name contains "centrale". */
+    List<Place> findByTypeAndNameContainingIgnoreCase(PlaceType type, String name);
 }

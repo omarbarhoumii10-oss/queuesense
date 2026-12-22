@@ -72,4 +72,14 @@ class PlaceRepositoryTest {
         assertThat(placeRepository.findByNameContainingIgnoreCase("BANQUE"))
                 .extracting(Place::getName).containsExactly("Banque de Tunisie");
     }
+
+    @Test
+    void filtersByTypeAndNameTogether() {
+        placeRepository.save(new Place("Pharmacie Centrale", PlaceType.PHARMACY, 36.80, 10.18, null));
+        placeRepository.save(new Place("Pharmacie du Lac", PlaceType.PHARMACY, 36.83, 10.23, null));
+        placeRepository.save(new Place("Banque Centrale", PlaceType.BANK, 36.79, 10.18, null));
+
+        assertThat(placeRepository.findByTypeAndNameContainingIgnoreCase(PlaceType.PHARMACY, "centrale"))
+                .extracting(Place::getName).containsExactly("Pharmacie Centrale");
+    }
 }
