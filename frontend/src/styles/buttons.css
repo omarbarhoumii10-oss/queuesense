@@ -8,6 +8,10 @@
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
+  /* Same look for <a> and <button> */
+  border: 1.5px solid transparent;
+  background: transparent;
+  cursor: pointer;
   transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease),
     transform var(--fast) var(--ease);
 }
