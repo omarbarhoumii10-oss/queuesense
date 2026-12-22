@@ -121,7 +121,23 @@ What the map shows follows the backend's data honesty rules:
 | White with a colored ring | No recent report: typical level for this hour (predicted) |
 | Grey | No recent report and not enough history: "No recent updates" |
 
-Frontend tests (`npm test`) cover these rules.
+**Report Occupancy**: the "Report occupancy" button of the detail panel opens a dialog with the five levels. It sends `POST /api/places/{id}/reports`; once the server has saved the report, the pin and the panel switch to "Observed · Reported just now" without a reload. The map also refreshes every minute, so reports from other people show up.
+
+**Business Dashboard** (`/business?place=ID`): KPIs, occupancy trend and insights for one place, computed in the browser from `GET /patterns` and `GET /forecast`:
+
+| Figure | How it is computed |
+|--------|--------------------|
+| Avg. occupancy | Mean typical score over the hours that have data, as an index from 0% (empty) to 100% (packed). Not a share of capacity |
+| Peak hour | Busiest 2-hour window of a typical day |
+| Busiest day | Day with the highest mean score |
+| Occupancy trend | Typical level for each open hour of the week; hours without data stay a gap |
+| Right now | Same observed / predicted rules as the map |
+
+When a place has no history, every figure shows "Not enough data yet" instead of a number.
+
+**Home** (`/`): hero with a live preview of the map (real pins from the API), "Why QueueSense" and roadmap.
+
+Frontend tests (`npm test`) cover the status rules, the report flow and the dashboard figures.
 
 ## REST API
 
