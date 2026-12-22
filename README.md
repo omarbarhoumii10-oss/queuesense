@@ -137,6 +137,8 @@ When a place has no history, every figure shows "Not enough data yet" instead of
 
 **Home** (`/`): hero with a live preview of the map (real pins from the API), "Why QueueSense" and roadmap.
 
+**About** (`/about`) and **Pricing** (`/pricing`): product presentation (problem, how it works, data honesty, tech stack) and validation pricing plans. No payment is taken.
+
 Frontend tests (`npm test`) cover the status rules, the report flow and the dashboard figures.
 
 ## REST API
@@ -272,7 +274,13 @@ Each step is developed on its own branch and merged through a pull request.
 - [x] Docker and Docker Compose (API + PostgreSQL)
 - [x] Database migrations (Flyway)
 - [ ] Real-time updates (WebSocket or SSE)
-- [x] Frontend: React + Leaflet map, report flow, business dashboard
+- [x] Frontend (React + Vite)
+  - [x] Explore map with occupancy pins, search and type filters
+  - [x] Place detail panel with forecast chart and best time
+  - [x] Report Occupancy flow (real `POST`, live pin update)
+  - [x] Business dashboard (KPIs, occupancy trend, insights)
+  - [x] Home page with live map preview
+  - [x] About and Pricing pages
 - [x] Busy-hours statistics per place (weekly patterns endpoint)
 - [x] Queue prediction: historical baseline with confidence
 - [ ] Queue prediction: ML model (Python service)
