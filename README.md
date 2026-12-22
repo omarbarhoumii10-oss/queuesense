@@ -44,7 +44,43 @@ Everything runs locally with Docker Compose.
 | Frontend   | React + Leaflet (planned)          |
 | Prediction | Forecasting model (planned)        |
 
-## Getting started
+## Run with Docker Compose
+
+Requirements: Docker Desktop (or Docker Engine with Compose v2).
+
+```bash
+cp .env.example .env      # then set your own POSTGRES_PASSWORD
+docker compose up --build
+```
+
+This starts two containers:
+
+| Service    | Image                         | Port   |
+|------------|-------------------------------|--------|
+| `postgres` | `postgres:16-alpine`          | `5432` |
+| `api`      | built from the `Dockerfile`   | `8080` |
+
+The API waits until PostgreSQL is healthy, then Flyway creates the tables on first start. Data is kept in the `postgres-data` volume across restarts.
+
+Check that the app is up:
+
+```bash
+curl http://localhost:8080/actuator/health
+# {"status":"UP"}
+```
+
+Useful commands:
+
+```bash
+docker compose up --build -d   # run in the background
+docker compose logs -f api     # follow the API logs
+docker compose down            # stop (data is kept)
+docker compose down -v         # stop and delete the database volume
+```
+
+On Windows PowerShell 5.1, `curl` is an alias for `Invoke-WebRequest`: use `curl.exe` for the examples below.
+
+## Development
 
 Requirements: JDK 17 and Maven.
 
@@ -52,7 +88,9 @@ Requirements: JDK 17 and Maven.
 mvn test
 ```
 
-Running the app needs a PostgreSQL database (Docker setup coming in a later step). Connection settings are read from `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`.
+Tests use an in-memory H2 database and the same Flyway migrations, so no PostgreSQL is needed. To run the app outside Docker, start only the database with `docker compose up -d postgres`, set `DB_PASSWORD` to the `POSTGRES_PASSWORD` of your `.env`, then run `mvn spring-boot:run`. Connection settings come from `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`; their defaults are in `application.properties`.
+
+Schema changes go in a new file in `src/main/resources/db/migration` (`V2__...sql`, `V3__...sql`). Never edit a migration that has already been merged.
 
 ## REST API
 
@@ -107,8 +145,8 @@ Each step is developed on its own branch and merged through a pull request.
 - [x] REST API: list, read and create places; submit and read queue reports
 - [x] Validation and error handling
 - [ ] Unit and integration tests
-- [ ] Docker and Docker Compose (API + PostgreSQL)
-- [ ] Database migrations (Flyway)
+- [x] Docker and Docker Compose (API + PostgreSQL)
+- [x] Database migrations (Flyway)
 - [ ] Real-time updates (WebSocket or SSE)
 - [ ] Frontend: React + Leaflet map
 - [ ] Busy-hours statistics per place

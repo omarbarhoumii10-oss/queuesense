@@ -46,12 +46,14 @@ class QueueReportRepositoryTest {
 
     @Test
     void fillsCreatedAtAutomatically() {
-        Instant before = Instant.now();
+        Instant before = Instant.now().truncatedTo(ChronoUnit.MICROS);
 
         QueueReport saved = reportRepository.saveAndFlush(new QueueReport(pharmacy, OccupancyLevel.BUSY));
 
         assertThat(saved.getId()).isNotNull();
         assertThat(saved.getCreatedAt()).isNotNull().isAfterOrEqualTo(before);
+        // Same precision as PostgreSQL, so the API returns the same value before and after a reload
+        assertThat(saved.getCreatedAt().getNano() % 1_000).isZero();
     }
 
     @Test

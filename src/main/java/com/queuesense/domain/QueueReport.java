@@ -15,6 +15,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 /**
  * One observation of how crowded a place was at a given moment.
@@ -59,7 +60,9 @@ public class QueueReport {
     @PrePersist
     void onCreate() {
         if (createdAt == null) {
-            createdAt = Instant.now();
+            // PostgreSQL stores microseconds: truncate so the value returned
+            // right after saving is the same as the one read back later.
+            createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
         }
     }
 
