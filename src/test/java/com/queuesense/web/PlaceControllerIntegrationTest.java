@@ -4,6 +4,7 @@ import com.queuesense.domain.OccupancyLevel;
 import com.queuesense.domain.Place;
 import com.queuesense.domain.PlaceType;
 import com.queuesense.domain.QueueReport;
+import com.queuesense.domain.ReportSource;
 import com.queuesense.repository.PlaceRepository;
 import com.queuesense.repository.QueueReportRepository;
 import org.junit.jupiter.api.Test;
@@ -102,6 +103,19 @@ class PlaceControllerIntegrationTest {
                 .andExpect(jsonPath("$.type").value("PHARMACY"))
                 .andExpect(jsonPath("$.currentOccupancy.occupancyLevel").value("BUSY"))
                 .andExpect(jsonPath("$.currentOccupancy.createdAt").value("2026-12-22T09:00:00Z"));
+    }
+
+    @Test
+    void simulatedReportsAreNeverShownAsCurrentOccupancy() throws Exception {
+        Place place = savePlace("Pharmacie Centrale", PlaceType.PHARMACY);
+        reportRepository.save(new QueueReport(place, OccupancyLevel.LOW, Instant.parse("2026-12-22T08:00:00Z")));
+        reportRepository.save(new QueueReport(place, OccupancyLevel.PACKED, Instant.parse("2026-12-22T09:00:00Z"),
+                ReportSource.SIMULATED));
+
+        mockMvc.perform(get("/api/places/{id}", place.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.currentOccupancy.occupancyLevel").value("LOW"))
+                .andExpect(jsonPath("$.currentOccupancy.source").value("USER"));
     }
 
     @Test

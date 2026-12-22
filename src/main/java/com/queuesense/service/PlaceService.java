@@ -2,6 +2,7 @@ package com.queuesense.service;
 
 import com.queuesense.domain.Place;
 import com.queuesense.domain.PlaceType;
+import com.queuesense.domain.ReportSource;
 import com.queuesense.repository.PlaceRepository;
 import com.queuesense.repository.QueueReportRepository;
 import com.queuesense.web.dto.CreatePlaceRequest;
@@ -45,12 +46,15 @@ public class PlaceService {
         return places.stream().map(PlaceResponse::from).toList();
     }
 
-    /** A place with its latest report, or PlaceNotFoundException. */
+    /**
+     * A place with its latest real report, or PlaceNotFoundException.
+     * Simulated reports are ignored: they must never look like a live observation.
+     */
     public PlaceDetailResponse getPlace(Long id) {
         Place place = placeRepository.findById(id)
                 .orElseThrow(() -> new PlaceNotFoundException(id));
 
-        QueueReportResponse current = reportRepository.findFirstByPlaceIdOrderByCreatedAtDesc(id)
+        QueueReportResponse current = reportRepository.findFirstByPlaceIdAndSourceOrderByCreatedAtDesc(id, ReportSource.USER)
                 .map(QueueReportResponse::from)
                 .orElse(null);
 
