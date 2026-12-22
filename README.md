@@ -43,7 +43,7 @@ Everything runs locally with Docker Compose.
 | Tests      | JUnit 5                            |
 | Build      | Maven                              |
 | Containers | Docker, Docker Compose             |
-| Frontend   | React + Leaflet (planned)          |
+| Frontend   | React, Vite, React-Leaflet, Recharts |
 | Prediction | Forecasting model (planned)        |
 
 ## Run with Docker Compose
@@ -93,6 +93,35 @@ mvn test
 Tests use an in-memory H2 database and the same Flyway migrations, so no PostgreSQL is needed. To run the app outside Docker, start only the database with `docker compose up -d postgres`, set `DB_PASSWORD` to the `POSTGRES_PASSWORD` of your `.env`, then run `mvn spring-boot:run`. Connection settings come from `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`; their defaults are in `application.properties`.
 
 Schema changes go in a new file in `src/main/resources/db/migration` (`V2__...sql`, `V3__...sql`). Never edit a migration that has already been merged.
+
+## Frontend
+
+The web app lives in `frontend/` (React + Vite, React-Leaflet with OpenStreetMap tiles, Recharts, lucide-react).
+
+```bash
+# 1. Backend with simulated history (in .env: SPRING_PROFILES_ACTIVE=simulator)
+docker compose up --build
+
+# 2. Frontend, in another terminal
+cd frontend
+cp .env.example .env      # VITE_API_URL=http://localhost:8080
+npm install
+npm run dev               # http://localhost:5173
+```
+
+The backend accepts browser calls from `http://localhost:5173` (CORS). For another origin, set `CORS_ALLOWED_ORIGINS`.
+
+**Explore** (`/map`): map of places with colored pins, search, type filters and a detail panel with the forecast chart. A selected place is kept in the URL (`/map?place=5`), so the link can be shared.
+
+What the map shows follows the backend's data honesty rules:
+
+| Pin | Meaning |
+|-----|---------|
+| Solid color | A real report from the last 60 minutes |
+| White with a colored ring | No recent report: typical level for this hour (predicted) |
+| Grey | No recent report and not enough history: "No recent updates" |
+
+Frontend tests (`npm test`) cover these rules.
 
 ## REST API
 
