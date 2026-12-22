@@ -1,4 +1,4 @@
-import { Clock, Info, Sparkles, Users, X } from 'lucide-react';
+import { Clock, Info, Megaphone, Sparkles, Users, X } from 'lucide-react';
 import { CONFIDENCE_LABELS, LEVELS, RECENT_MINUTES, formatAgo, hourLabel } from '../../lib/occupancy.js';
 import { PLACE_TYPES } from '../../lib/placeTypes.js';
 import ForecastChart from './ForecastChart.jsx';
@@ -49,7 +49,7 @@ function PanelSkeleton() {
   );
 }
 
-export default function PlaceDetailPanel({ place, forecast, onClose }) {
+export default function PlaceDetailPanel({ place, forecast, onClose, onReport }) {
   const type = PLACE_TYPES[place.type] || PLACE_TYPES.OTHER;
   const TypeIcon = type.icon;
   const thisHour = forecast?.forecast?.[0];
@@ -80,6 +80,10 @@ export default function PlaceDetailPanel({ place, forecast, onClose }) {
           </div>
 
           <ObservedCard observed={forecast.observed} />
+
+          <button type="button" className="report-button" onClick={onReport}>
+            <Megaphone size={18} /> Report occupancy
+          </button>
 
           {thisHour?.predictedLevel && (
             <p className="usually">

@@ -161,6 +161,27 @@
   background: #fff;
 }
 
+.report-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: -4px;
+  padding: 11px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background var(--fast) var(--ease);
+}
+
+.report-button:hover {
+  background: var(--primary-hover);
+}
+
 /* Forecast */
 .forecast {
   display: flex;

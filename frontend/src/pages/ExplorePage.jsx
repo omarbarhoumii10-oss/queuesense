@@ -6,7 +6,16 @@ import { useDebounced, usePlaces } from '../hooks/usePlaces.js';
 import PlacesMap from '../components/map/PlacesMap.jsx';
 import { FitButton, Legend, SearchBox, TypeFilter } from '../components/map/MapOverlay.jsx';
 import PlaceDetailPanel from '../components/place/PlaceDetailPanel.jsx';
+import ReportModal from '../components/report/ReportModal.jsx';
+import { applyReport, withObservedReport } from '../lib/report.js';
 import './ExplorePage.css';
+
+/** The most recently generated of two forecasts (the list refreshes every minute). */
+function newest(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  return Date.parse(b.generatedAt) > Date.parse(a.generatedAt) ? b : a;
+}
 
 export default function ExplorePage() {
   const [search, setSearch] = useState('');
@@ -16,10 +25,11 @@ export default function ExplorePage() {
   const selectedId = params.get('place') ? Number(params.get('place')) : null;
   const setSelectedId = (id) => setParams(id == null ? {} : { place: String(id) });
   const [freshForecast, setFreshForecast] = useState(null);
+  const [reportOpen, setReportOpen] = useState(false);
   const mapRef = useRef(null);
 
   const debouncedSearch = useDebounced(search.trim());
-  const { places, loading, error, reload } = usePlaces({ type, search: debouncedSearch });
+  const { places, loading, error, reload, updatePlaces } = usePlaces({ type, search: debouncedSearch });
   const selected = places.find((p) => p.id === selectedId) || null;
 
   // Refresh the forecast of the selected place: "X min ago" must be current
@@ -35,12 +45,22 @@ export default function ExplorePage() {
     };
   }, [selectedId]);
 
-  // Close the panel with Escape
+  // Close the panel with Escape (the report modal handles Escape itself)
   useEffect(() => {
+    if (reportOpen) return undefined;
     const onKey = (e) => e.key === 'Escape' && setParams({});
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [setParams]);
+  }, [setParams, reportOpen]);
+
+  /** The server saved the report: show it at once on the pin and in the panel, then re-sync. */
+  const handleReported = (report) => {
+    updatePlaces((list) => applyReport(list, report.placeId, report));
+    setFreshForecast((f) => withObservedReport(f, report));
+    getForecast(report.placeId)
+      .then(setFreshForecast)
+      .catch(() => {});
+  };
 
   const fitAll = () => {
     const map = mapRef.current;
@@ -85,9 +105,14 @@ export default function ExplorePage() {
         <PlaceDetailPanel
           key={selected.id}
           place={selected}
-          forecast={freshForecast || selected.forecast}
+          forecast={newest(freshForecast, selected.forecast)}
           onClose={() => setSelectedId(null)}
+          onReport={() => setReportOpen(true)}
         />
+      )}
+
+      {reportOpen && selected && (
+        <ReportModal place={selected} onClose={() => setReportOpen(false)} onReported={handleReported} />
       )}
     </main>
   );
