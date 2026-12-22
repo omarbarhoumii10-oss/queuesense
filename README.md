@@ -104,8 +104,8 @@ Each step is developed on its own branch and merged through a pull request.
 
 - [x] Project setup: Maven, Spring Boot skeleton, README
 - [x] Domain model: `Place` and `QueueReport` JPA entities
-- [ ] REST API: CRUD for places, submit and read queue reports
-- [ ] Validation and error handling
+- [x] REST API: list, read and create places; submit and read queue reports
+- [x] Validation and error handling
 - [ ] Unit and integration tests
 - [ ] Docker and Docker Compose (API + PostgreSQL)
 - [ ] Database migrations (Flyway)
