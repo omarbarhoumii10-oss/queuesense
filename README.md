@@ -153,5 +153,5 @@ Each step is developed on its own branch and merged through a pull request.
 - [ ] Frontend: React + Leaflet map
 - [ ] Busy-hours statistics per place
 - [ ] Queue prediction model
-- [ ] CI with GitHub Actions
+- [x] CI with GitHub Actions
 - [ ] Deployment
