@@ -1,0 +1,103 @@
+.explore {
+  position: relative;
+  display: flex;
+  height: calc(100vh - var(--nav-height));
+  height: calc(100dvh - var(--nav-height));
+  overflow: hidden;
+}
+
+.explore__map {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.explore__search {
+  min-width: 0;
+}
+
+/* Overlays sit above Leaflet panes (z-index 400) and below the nav */
+.explore__top {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  z-index: 500;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.explore__top > * {
+  pointer-events: auto;
+}
+
+.explore__search {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 640px;
+}
+
+.explore__legend {
+  position: absolute;
+  left: 16px;
+  bottom: 24px;
+  z-index: 500;
+}
+
+.explore__notice {
+  position: absolute;
+  top: 130px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 32px);
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-size: 14px;
+}
+
+.explore__notice--error {
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.explore__notice button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #fecaca;
+  background: #fff;
+  color: #991b1b;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+
+@media (max-width: 860px) {
+  .explore__legend {
+    bottom: 16px;
+    left: 8px;
+    right: 8px;
+  }
+  .explore__top {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+  }
+  .type-filter {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

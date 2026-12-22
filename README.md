@@ -43,7 +43,7 @@ Everything runs locally with Docker Compose.
 | Tests      | JUnit 5                            |
 | Build      | Maven                              |
 | Containers | Docker, Docker Compose             |
-| Frontend   | React + Leaflet (planned)          |
+| Frontend   | React, Vite, React-Leaflet, Recharts |
 | Prediction | Forecasting model (planned)        |
 
 ## Run with Docker Compose
@@ -93,6 +93,53 @@ mvn test
 Tests use an in-memory H2 database and the same Flyway migrations, so no PostgreSQL is needed. To run the app outside Docker, start only the database with `docker compose up -d postgres`, set `DB_PASSWORD` to the `POSTGRES_PASSWORD` of your `.env`, then run `mvn spring-boot:run`. Connection settings come from `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`; their defaults are in `application.properties`.
 
 Schema changes go in a new file in `src/main/resources/db/migration` (`V2__...sql`, `V3__...sql`). Never edit a migration that has already been merged.
+
+## Frontend
+
+The web app lives in `frontend/` (React + Vite, React-Leaflet with OpenStreetMap tiles, Recharts, lucide-react).
+
+```bash
+# 1. Backend with simulated history (in .env: SPRING_PROFILES_ACTIVE=simulator)
+docker compose up --build
+
+# 2. Frontend, in another terminal
+cd frontend
+cp .env.example .env      # VITE_API_URL=http://localhost:8080
+npm install
+npm run dev               # http://localhost:5173
+```
+
+The backend accepts browser calls from `http://localhost:5173` (CORS). For another origin, set `CORS_ALLOWED_ORIGINS`.
+
+**Explore** (`/map`): map of places with colored pins, search, type filters and a detail panel with the forecast chart. A selected place is kept in the URL (`/map?place=5`), so the link can be shared.
+
+What the map shows follows the backend's data honesty rules:
+
+| Pin | Meaning |
+|-----|---------|
+| Solid color | A real report from the last 60 minutes |
+| White with a colored ring | No recent report: typical level for this hour (predicted) |
+| Grey | No recent report and not enough history: "No recent updates" |
+
+**Report Occupancy**: the "Report occupancy" button of the detail panel opens a dialog with the five levels. It sends `POST /api/places/{id}/reports`; once the server has saved the report, the pin and the panel switch to "Observed · Reported just now" without a reload. The map also refreshes every minute, so reports from other people show up.
+
+**Business Dashboard** (`/business?place=ID`): KPIs, occupancy trend and insights for one place, computed in the browser from `GET /patterns` and `GET /forecast`:
+
+| Figure | How it is computed |
+|--------|--------------------|
+| Avg. occupancy | Mean typical score over the hours that have data, as an index from 0% (empty) to 100% (packed). Not a share of capacity |
+| Peak hour | Busiest 2-hour window of a typical day |
+| Busiest day | Day with the highest mean score |
+| Occupancy trend | Typical level for each open hour of the week; hours without data stay a gap |
+| Right now | Same observed / predicted rules as the map |
+
+When a place has no history, every figure shows "Not enough data yet" instead of a number.
+
+**Home** (`/`): hero with a live preview of the map (real pins from the API), "Why QueueSense" and roadmap.
+
+**About** (`/about`) and **Pricing** (`/pricing`): product presentation (problem, how it works, data honesty, tech stack) and validation pricing plans. No payment is taken.
+
+Frontend tests (`npm test`) cover the status rules, the report flow and the dashboard figures.
 
 ## REST API
 
@@ -227,7 +274,13 @@ Each step is developed on its own branch and merged through a pull request.
 - [x] Docker and Docker Compose (API + PostgreSQL)
 - [x] Database migrations (Flyway)
 - [ ] Real-time updates (WebSocket or SSE)
-- [ ] Frontend: React + Leaflet map
+- [x] Frontend (React + Vite)
+  - [x] Explore map with occupancy pins, search and type filters
+  - [x] Place detail panel with forecast chart and best time
+  - [x] Report Occupancy flow (real `POST`, live pin update)
+  - [x] Business dashboard (KPIs, occupancy trend, insights)
+  - [x] Home page with live map preview
+  - [x] About and Pricing pages
 - [x] Busy-hours statistics per place (weekly patterns endpoint)
 - [x] Queue prediction: historical baseline with confidence
 - [ ] Queue prediction: ML model (Python service)
